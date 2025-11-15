@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vazifa</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f3f4f6;
+      font-family: sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;   
+      padding: 20px;
+      transition: 0.3s;
+    }
+
+    h2 {
+      margin-left: 12px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      padding: 24px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      margin-right: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    input {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    ul {
+      padding: 0;
+      margin-top: 20px;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    li {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .edit-btn,
+    .del-btn,
+    .save-btn,
+    .cancel-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .edit-btn { background: #3b82f6; color: white; }
+    .del-btn { background: #ef4444; color: white; }
+    .save-btn { background: #16a34a; color: white; }
+    .cancel-btn { background: #6b7280; color: white; }
+
+    @media (max-width: 480px) {
+      .input-row {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+
+    .dark-mode {
+      background: #0d1117;
+      color: white;
+    }
+
+    .dark-mode .card {
+      background: #161b22;
+    }
+
+    .dark-mode li {
+      background: #1f2937;
+      border-color: #374151;
+    }
+
+    .dark-mode input {
+      background: #1f2937;
+      color: white;
+      border-color: #374151;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+
+    <div class="top-row">
+      <h2>Ma'lumotlar</h2>
+      <button id="modet" class="mode-btn">Dark</button>
+    </div>
+
+    <div class="input-row">
+      <input id="itemInput" type="text" placeholder="Nimadir yozing..." />
+      <button id="addBtn" class="btn">Qo'shish</button>
+    </div>
+
+    <ul id="list"></ul>
+
+  </div>
+
+  <script>
+    const input = document.getElementById("itemInput");
+    const addBtn = document.getElementById("addBtn");
+    const list = document.getElementById("list");
+    const toggleBtn = document.getElementById("modet");
+    const body = document.body;
+
+    function addItem() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      const actions = document.createElement("div");
+      actions.className = "action-group";
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "edit";
+      editBtn.className = "edit-btn";
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "delete";
+      delBtn.className = "del-btn";
+
+      editBtn.onclick = () => editItem(li, span, editBtn, delBtn);
+      delBtn.onclick = () => li.remove();
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      li.appendChild(span);
+      li.appendChild(actions);
+
+      list.appendChild(li);
+
+      input.value = "";
+      input.focus();
+    }
+
+    function editItem(li, span, editBtn, delBtn) {
+      const oldText = span.textContent;
+
+      const editInput = document.createElement("input");
+      editInput.value = oldText;
+      editInput.style.flex = "1";
+
+      const saveBtn = document.createElement("button");
+      saveBtn.textContent = "save";
+      saveBtn.className = "save-btn";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.textContent = "cancel";
+      cancelBtn.className = "cancel-btn";
+
+      const editActions = document.createElement("div");
+      editActions.className = "action-group";
+      editActions.appendChild(saveBtn);
+      editActions.appendChild(cancelBtn);
+
+      li.innerHTML = "";
+      li.appendChild(editInput);
+      li.appendChild(editActions);
+
+      saveBtn.onclick = () => {
+        const newText = editInput.value.trim();
+        if (!newText) return;
+
+        span.textContent = newText;
+
+        li.innerHTML = "";
+        li.appendChild(span);
+
+        const actions = document.createElement("div");
+        actions.className = "action-group";
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        li.appendChild(actions);
+      };
+
+      cancelBtn.onclick = () => {
+        li.innerHTML = "";
+        li.appendChild(span);
+
+        const actions = document.createElement("div");
+        actions.className = "action-group";
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        li.appendChild(actions);
+      };
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addItem();
+      }
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      body.classList.toggle("dark-mode");
+      toggleBtn.textContent =
+        body.classList.contains("dark-mode") ? "Light" : "Dark";
+    });
+
+    addBtn.addEventListener("click", addItem);
+  </script>
+</body>
+</html>
